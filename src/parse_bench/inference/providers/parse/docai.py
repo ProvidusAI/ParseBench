@@ -276,7 +276,9 @@ class DocAIProvider(Provider):
         self._api_key: str = api_key
         base_url = self.base_config.get("base_url") or os.getenv("DOCAI_BASE_URL") or _DEFAULT_BASE_URL
         self._base_url = str(base_url).strip().rstrip("/")
-        self._kb_name = str(self.base_config.get("knowledge_base", "ParseBench"))
+        self._kb_name = os.getenv("DOCAI_KB_NAME") or str(self.base_config.get("knowledge_base", "ParseBench"))
+        # DOCAI_FETCH_ONLY=1: score parses the stack already ran; never upload or delete.
+        self._fetch_only = os.getenv("DOCAI_FETCH_ONLY") == "1"
         self._options = dict(self.base_config.get("parse_options") or {"redact": False})
         self._poll = float(self.base_config.get("poll_seconds", 5))
         self._request_timeout = float(self.base_config.get("request_timeout", 120))
@@ -348,7 +350,14 @@ class DocAIProvider(Provider):
             active = [j for j in jobs if j.get("kind", "parse") == "parse" and j.get("status") in _ACTIVE]
             if active:
                 return f["id"], active[0]["job_id"]
+            done = [j for j in jobs if j.get("kind", "parse") == "parse" and j.get("status") == "completed"]
+            if self._fetch_only and done:
+                return f["id"], max(done, key=lambda j: j.get("created_at") or "")["job_id"]
+            if self._fetch_only:
+                raise ProviderPermanentError(f"{name}: no completed parse in the knowledge base")
             self._req("DELETE", f"/v1/files/{f['id']}")
+        if self._fetch_only:
+            raise ProviderPermanentError(f"{name}: not in the knowledge base")
         return None, None
 
     def run_inference(self, pipeline: PipelineSpec, request: InferenceRequest) -> RawInferenceResult:
