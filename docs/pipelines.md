@@ -383,61 +383,23 @@ Fine-tune of MinerU2.5-Pro-2605-1.2B ([aeddix-labs/aeddix-alpine-ocr](https://hu
 <img src="providus-logo.png" alt="Providus" width="120">
 
 providus-vl-mini is a fine-tune of MinerU2.5-Pro by OpenDataLab (Apache-2.0). We did not pretrain a model.
-providus-parse-tools extends mineru-vl-utils by OpenDataLab. The weights are open.
-The pipeline posts each page to the `providus_parse` HTTP server (`POST /predict`). The server calls a small vLLM router.
+providus-parse-tools extends mineru-vl-utils by OpenDataLab. The weights are open, with gated access (accept the terms on Hugging Face; access is approved automatically).
 
-- Model: [ProvidusAI/providus-vl-mini](https://huggingface.co/ProvidusAI/providus-vl-mini) (gated on Hugging Face; accept the terms, access is approved automatically)
-- GGUF build: [ProvidusAI/providus-vl-mini-GGUF](https://huggingface.co/ProvidusAI/providus-vl-mini-GGUF)
-- Code: [ProvidusAI/providus-parse-tools](https://github.com/ProvidusAI/providus-parse-tools)
-- Package: [providus-parse-tools on PyPI](https://pypi.org/project/providus-parse-tools/)
+- Model: [ProvidusAI/providus-vl-mini](https://huggingface.co/ProvidusAI/providus-vl-mini), GGUF build: [ProvidusAI/providus-vl-mini-GGUF](https://huggingface.co/ProvidusAI/providus-vl-mini-GGUF)
+- Code: [ProvidusAI/providus-parse-tools](https://github.com/ProvidusAI/providus-parse-tools), package: [providus-parse-tools on PyPI](https://pypi.org/project/providus-parse-tools/)
 
 | Pipeline | Description | Env Var |
 |---|---|---|
 | `providus_vlm_mini` | providus_parse `/predict` server (layout + recognition, PDF text layer for formatting marks) | `PROVIDUS_PARSE_URL` |
 
-Setup. Use Python 3.12 and one GPU. Run each server in its own terminal, and start the next one only when the one before answers.
-The full guide is [SERVING.md](https://github.com/ProvidusAI/providus-parse-tools/blob/v1/SERVING.md).
-
-```bash
-pip install vllm==0.28.0 pyyaml transformers==5.19.0 peft==0.21.2 providus-parse-tools
-hf download opendatalab/MinerU2.5-Pro-2605-1.2B --revision bff20d4ae2bf202df9f45284b4d43681555a97ed --local-dir ./base
-hf download ProvidusAI/providus-vl-mini --local-dir ./providus-vl-mini
-```
-
-Terminal 1, the base model:
-
-```bash
-export VLLM_USE_FLASHINFER_SAMPLER=0
-vllm serve ./base --served-model-name providus-vl-mini --port 8001 --max-model-len 8192 --gpu-memory-utilization 0.25 --max-num-seqs 64 --limit-mm-per-prompt '{"image":1}'
-```
-
-Terminal 2, providus-vl-mini:
-
-```bash
-export VLLM_USE_FLASHINFER_SAMPLER=0
-vllm serve ./providus-vl-mini --served-model-name providus-vl-mini --port 8002 --max-model-len 8192 --gpu-memory-utilization 0.25 --max-num-seqs 64 --limit-mm-per-prompt '{"image":1}'
-```
-
-Terminal 3, the router:
-
-```bash
-python providus-vl-mini/serve/router.py providus-vl-mini/serve/router.yaml
-```
-
-Terminal 4, the parse server:
-
-```bash
-python -m providus_parse.server --port 8100 --vllm http://127.0.0.1:8000
-```
-
-Then point ParseBench at the parse server and run the pipeline:
+Start the servers (vLLM 0.28.0, a small router and the parse server) with the commands in [SERVING.md](https://github.com/ProvidusAI/providus-parse-tools/blob/v1/SERVING.md). Then run:
 
 ```bash
 export PROVIDUS_PARSE_URL=http://127.0.0.1:8100
 uv run parse-bench run providus_vlm_mini --max_concurrent 24
 ```
 
-Scores for 4 full runs, scorer ParseBench `main` at b9ba246 (2026-10-12). The last row is the mean ± standard deviation.
+Scores are the mean of 4 full ParseBench runs (± standard deviation). Scorer: ParseBench `main` at b9ba246 (2026-10-12).
 
 | Run | Overall | Tables | Charts | Content faithfulness | Semantic formatting | Visual grounding |
 |---|---:|---:|---:|---:|---:|---:|
@@ -447,10 +409,10 @@ Scores for 4 full runs, scorer ParseBench `main` at b9ba246 (2026-10-12). The la
 | 4 | 78.91 | 86.31 | 71.00 | 87.61 | 74.43 | 75.19 |
 | **Mean ± SD** | **78.96 ± 0.04** | **86.33 ± 0.02** | **71.14 ± 0.10** | **87.71 ± 0.10** | **74.41 ± 0.12** | **75.19 ± 0.03** |
 
-Hardware and time: one NVIDIA H100 80 GB with `--max_concurrent 24`. A run took 43.4 to 44.9 minutes
-for inference and scoring, with the servers already running (mean of 4 runs: 44.4 minutes, 2,078 pages).
-The scores are for the whole setup above (the base model, providus-vl-mini, the router, and providus-parse-tools 1.0.0).
-A different setup gives different scores.
+These scores are for the whole v1 system, not for the adapter alone: the base model, the text LoRA adapter on the text route, and providus-parse-tools 1.0.0, which also reads the PDF text layer for formatting marks (bold, italic, headings). A different pipeline will give different scores.
+No rule in our pipeline contains ParseBench documents, file names or answers. We used benchmark results to find common error types, then wrote general rules and checked them on our own data.
+
+Hardware and time: one NVIDIA H100 80 GB. A full ParseBench run (2,078 pages, multi-page documents, scoring included) takes 44.4 minutes from start to scores on one H100 at 24 pages at a time (inference and scoring, servers already running).
 
 Credit: thank you to OpenDataLab and the MinerU team for MinerU2.5-Pro and `mineru-vl-utils`.
 
