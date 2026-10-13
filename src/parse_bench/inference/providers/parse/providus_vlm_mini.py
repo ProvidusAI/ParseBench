@@ -1,4 +1,4 @@
-"""Providus-VLM-mini: the ParseBench provider for the providus_parse /predict server.
+"""providus-vl-mini: the ParseBench provider for the providus_parse /predict server.
 
 The provider renders each page, posts it to the server and keeps the markdown and the layout items of each page.
 For a PDF source it also posts the page as a one-page PDF, so the server can use the PDF text layer.

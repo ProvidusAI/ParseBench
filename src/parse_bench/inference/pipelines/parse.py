@@ -3027,7 +3027,7 @@ def register_parse_pipelines(register_fn) -> None:  # type: ignore[no-untyped-de
     )
 
     # =========================================================================
-    # Providus-VLM-mini (the providus_parse /predict server; set PROVIDUS_PARSE_URL)
+    # providus-vl-mini (the providus_parse /predict server; set PROVIDUS_PARSE_URL)
     # =========================================================================
     register_fn(
         PipelineSpec(

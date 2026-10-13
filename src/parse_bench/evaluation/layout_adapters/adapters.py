@@ -3892,7 +3892,7 @@ def _providus_pixel_box(raw_box: Any, width: float, height: float) -> list[float
 
 @register_layout_adapter("providus_vlm_mini", priority=100)
 class ProvidusVlmMiniLayoutAdapter(LayoutAdapter):
-    """Adapter for Providus-VLM-mini: turns the layout items kept in `raw_output["pages"]` into `LayoutOutput`.
+    """Adapter for providus-vl-mini: turns the layout items kept in `raw_output["pages"]` into `LayoutOutput`.
 
     A "Chart" item becomes a Picture with the attribute picture_type=chart. An unknown category becomes Text.
     """

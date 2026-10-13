@@ -378,6 +378,14 @@ Fine-tune of MinerU2.5-Pro-2605-1.2B ([aeddix-labs/aeddix-alpine-ocr](https://hu
 |---|---|---|
 | `aeddix_alpine_ocr_kdl` | vLLM OpenAI-compatible endpoint (layout + per-region recognition) | `AEDDIX_ALPINE_OCR_KDL_ENDPOINT_URL` |
 
+### providus-vl-mini
+
+Fine-tune of MinerU2.5-Pro-2605-1.2B by OpenDataLab ([ProvidusAI/providus-vl-mini](https://huggingface.co/ProvidusAI/providus-vl-mini)). The pipeline posts each page to the `providus_parse` HTTP server (`POST /predict`), which calls a vLLM router. See the provider module docstring and the serving guide in the model repo for the exact commands.
+
+| Pipeline | Description | Env Var |
+|---|---|---|
+| `providus_vlm_mini` | providus_parse `/predict` server (layout + recognition, PDF text layer for formatting marks) | `PROVIDUS_PARSE_URL` |
+
 ---
 
 ## Local Pipelines (No API key needed)
