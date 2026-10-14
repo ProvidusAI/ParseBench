@@ -385,7 +385,7 @@ Fine-tune of MinerU2.5-Pro-2605-1.2B ([aeddix-labs/aeddix-alpine-ocr](https://hu
 providus-vl-mini is a fine-tune of MinerU2.5-Pro by OpenDataLab (Apache-2.0). We did not pretrain a model.
 providus-parse-tools extends mineru-vl-utils by OpenDataLab. The weights are open, with gated access (accept the terms on Hugging Face; access is approved automatically).
 
-- Model: [ProvidusAI/providus-vl-mini](https://huggingface.co/ProvidusAI/providus-vl-mini), GGUF build: [ProvidusAI/providus-vl-mini-GGUF](https://huggingface.co/ProvidusAI/providus-vl-mini-GGUF)
+- Model: [ProvidusAI/providus-vl-mini](https://huggingface.co/ProvidusAI/providus-vl-mini)
 - Code: [ProvidusAI/providus-parse-tools](https://github.com/ProvidusAI/providus-parse-tools), package: [providus-parse-tools on PyPI](https://pypi.org/project/providus-parse-tools/)
 
 | Pipeline | Description | Env Var |
